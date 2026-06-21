@@ -1,0 +1,10 @@
+.agents/*
+.claude/*
+.git/*
+.github/*
+.idea/*
+.vscode/*
+debug-server/*
+menus_gui_screenshots/*
+target/*
+

@@ -1,0 +1,12 @@
+name: TrixSMP-Menu
+version: '1.0.0'
+main: net.trixsmp.menu.TrixSMPPlugin
+bootstrapper: net.trixsmp.menu.TrixSMPBootstrap
+api-version: '26.1'
+author: TrixSMP
+description: Native in-game menu system for TrixSMP (pause-menu Dialog + Friends, Homes, Auctions)
+dependencies:
+  server:
+    Vault:
+      required: false
+      join-classpath: true
