@@ -4,10 +4,13 @@ import net.trixsmp.menu.commands.HomeCommand;
 import net.trixsmp.menu.commands.MenuCommand;
 import net.trixsmp.menu.friends.FriendManager;
 import net.trixsmp.menu.homes.HomeManager;
+import net.trixsmp.menu.listeners.BlockBreakListener;
 import net.trixsmp.menu.listeners.BlockPlaceListener;
 import net.trixsmp.menu.listeners.ChatVisibilityListener;
 import net.trixsmp.menu.listeners.MessageScopeListener;
 import net.trixsmp.menu.listeners.PvpToggleListener;
+import net.trixsmp.menu.listeners.ScoreboardListener;
+import net.trixsmp.menu.scoreboard.PlayerScoreboardManager;
 import net.trixsmp.menu.settings.SettingsManager;
 import net.trixsmp.menu.stats.StatsManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -23,11 +26,13 @@ import java.util.logging.Level;
 public final class TrixSMPPlugin extends JavaPlugin {
 
     private static final long STATS_SAVE_INTERVAL_TICKS = 5L * 60L * 20L;
+    private static final long SCOREBOARD_REFRESH_INTERVAL_TICKS = 20L;
 
     private HomeManager homeManager;
     private FriendManager friendManager;
     private SettingsManager settingsManager;
     private StatsManager statsManager;
+    private PlayerScoreboardManager scoreboardManager;
 
     @Override
     public void onEnable() {
@@ -43,15 +48,21 @@ public final class TrixSMPPlugin extends JavaPlugin {
         this.statsManager = new StatsManager(this);
         this.statsManager.load();
 
+        this.scoreboardManager = new PlayerScoreboardManager(this);
+
         preloadAllClasses();
 
         getServer().getPluginManager().registerEvents(new ChatVisibilityListener(this), this);
         getServer().getPluginManager().registerEvents(new MessageScopeListener(this), this);
         getServer().getPluginManager().registerEvents(new PvpToggleListener(this), this);
         getServer().getPluginManager().registerEvents(new BlockPlaceListener(this), this);
+        getServer().getPluginManager().registerEvents(new BlockBreakListener(this), this);
+        getServer().getPluginManager().registerEvents(new ScoreboardListener(this), this);
 
         getServer().getScheduler().runTaskTimerAsynchronously(this,
                 statsManager::save, STATS_SAVE_INTERVAL_TICKS, STATS_SAVE_INTERVAL_TICKS);
+        getServer().getScheduler().runTaskTimer(this,
+                scoreboardManager::refreshOnline, SCOREBOARD_REFRESH_INTERVAL_TICKS, SCOREBOARD_REFRESH_INTERVAL_TICKS);
 
         registerCommand("menu", new MenuCommand());
         registerCommand("sethome", new HomeCommand(this, "sethome"));
@@ -90,6 +101,10 @@ public final class TrixSMPPlugin extends JavaPlugin {
 
     public StatsManager getStatsManager() {
         return statsManager;
+    }
+
+    public PlayerScoreboardManager getScoreboardManager() {
+        return scoreboardManager;
     }
 
     /**

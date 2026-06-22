@@ -2,12 +2,9 @@ package net.trixsmp.menu.gui;
 
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.trixsmp.menu.TrixSMPPlugin;
 import net.trixsmp.menu.homes.Home;
@@ -18,11 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public final class HomesMenu {
-
-    private static final ClickCallback.Options REUSABLE = ClickCallback.Options.builder()
-            .uses(ClickCallback.UNLIMITED_USES)
-            .build();
+public final class HomesMenu extends BaseMenu {
 
     private static final int PAGE_SIZE = 6;
 
@@ -57,9 +50,7 @@ public final class HomesMenu {
             actions.add(showMoreButton(plugin, player, nextReveal));
         }
 
-        return Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text("Homes")).build())
-                .type(DialogType.multiAction(actions, null, 3)));
+        return dialog(Component.text("Homes"), DialogType.multiAction(actions, null, 3));
     }
 
     private static ActionButton showMoreButton(TrixSMPPlugin plugin, Player player, int nextReveal) {

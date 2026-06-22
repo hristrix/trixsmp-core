@@ -9,6 +9,12 @@ public final class PlayerSettings {
     private MessageScope advancementMessagesScope = MessageScope.FRIENDS_FOLLOWED;
     private MessageScope joinLeaveMessagesScope = MessageScope.FRIENDS_FOLLOWED;
     private boolean pvp = true;
+    private boolean scoreboardEnabled = true;
+    private boolean scoreboardShowMoney = true;
+    private boolean scoreboardShowShards = true;
+    private boolean scoreboardShowKills = true;
+    private boolean scoreboardShowDeaths = true;
+    private boolean scoreboardShowPlaytime = true;
 
     public boolean isPublicChat() {
         return publicChat;
@@ -64,5 +70,53 @@ public final class PlayerSettings {
 
     public void setPvp(boolean pvp) {
         this.pvp = pvp;
+    }
+
+    public boolean isScoreboardEnabled() {
+        return scoreboardEnabled;
+    }
+
+    public void setScoreboardEnabled(boolean scoreboardEnabled) {
+        this.scoreboardEnabled = scoreboardEnabled;
+    }
+
+    public boolean isScoreboardShowMoney() {
+        return scoreboardShowMoney;
+    }
+
+    public void setScoreboardShowMoney(boolean scoreboardShowMoney) {
+        this.scoreboardShowMoney = scoreboardShowMoney;
+    }
+
+    public boolean isScoreboardShowShards() {
+        return scoreboardShowShards;
+    }
+
+    public void setScoreboardShowShards(boolean scoreboardShowShards) {
+        this.scoreboardShowShards = scoreboardShowShards;
+    }
+
+    public boolean isScoreboardShowKills() {
+        return scoreboardShowKills;
+    }
+
+    public void setScoreboardShowKills(boolean scoreboardShowKills) {
+        this.scoreboardShowKills = scoreboardShowKills;
+    }
+
+    public boolean isScoreboardShowDeaths() {
+        return scoreboardShowDeaths;
+    }
+
+    public void setScoreboardShowDeaths(boolean scoreboardShowDeaths) {
+        this.scoreboardShowDeaths = scoreboardShowDeaths;
+    }
+
+    public boolean isScoreboardShowPlaytime() {
+        return scoreboardShowPlaytime;
+    }
+
+    public void setScoreboardShowPlaytime(boolean scoreboardShowPlaytime) {
+        this.scoreboardShowPlaytime = scoreboardShowPlaytime;
     }
 }

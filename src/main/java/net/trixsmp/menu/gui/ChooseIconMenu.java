@@ -2,13 +2,11 @@ package net.trixsmp.menu.gui;
 
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.trixsmp.menu.TrixSMPPlugin;
 import org.bukkit.Material;
@@ -18,11 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public final class ChooseIconMenu {
-
-    private static final ClickCallback.Options REUSABLE = ClickCallback.Options.builder()
-            .uses(ClickCallback.UNLIMITED_USES)
-            .build();
+public final class ChooseIconMenu extends BaseMenu {
 
     private static final int MAX_RESULTS = 21;
 
@@ -54,11 +48,9 @@ public final class ChooseIconMenu {
                 ? "Showing first " + MAX_RESULTS + " results"
                 : matches.size() + " result(s)";
 
-        return Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text("Choose Icon"))
-                        .body(List.of(DialogBody.plainMessage(Component.text(resultsLabel, NamedTextColor.GRAY))))
-                        .build())
-                .type(DialogType.multiAction(actions, null, 3)));
+        return dialog(Component.text("Choose Icon"),
+                List.of(DialogBody.plainMessage(Component.text(resultsLabel, NamedTextColor.GRAY))),
+                DialogType.multiAction(actions, null, 3));
     }
 
     private static List<Material> matchingIcons(String query) {
@@ -100,13 +92,12 @@ public final class ChooseIconMenu {
                         audience.showDialog(build(plugin, player, homeName, "")), REUSABLE))
                 .build();
 
-        return Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text("Search Icons"))
-                        .inputs(List.of(DialogInput.text("query", Component.text("Item name"))
-                                .initial(currentQuery)
-                                .build()))
-                        .build())
-                .type(DialogType.multiAction(List.of(apply, clear), null, 2)));
+        return dialog(Component.text("Search Icons"),
+                null,
+                List.of(DialogInput.text("query", Component.text("Item name"))
+                        .initial(currentQuery)
+                        .build()),
+                DialogType.multiAction(List.of(apply, clear), null, 2));
     }
 
     private static ActionButton iconButton(TrixSMPPlugin plugin, Player player, String homeName, Material material) {

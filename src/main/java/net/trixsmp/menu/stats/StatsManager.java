@@ -16,6 +16,7 @@ public final class StatsManager {
     private final TrixSMPPlugin plugin;
     private final File file;
     private final Map<UUID, Long> blocksPlaced = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> blocksBroken = new ConcurrentHashMap<>();
 
     public StatsManager(TrixSMPPlugin plugin) {
         this.plugin = plugin;
@@ -32,7 +33,9 @@ public final class StatsManager {
             return;
         }
         for (String uuidString : playersSection.getKeys(false)) {
-            blocksPlaced.put(UUID.fromString(uuidString), playersSection.getLong(uuidString + ".blocksPlaced", 0));
+            UUID uuid = UUID.fromString(uuidString);
+            blocksPlaced.put(uuid, playersSection.getLong(uuidString + ".blocksPlaced", 0));
+            blocksBroken.put(uuid, playersSection.getLong(uuidString + ".blocksBroken", 0));
         }
     }
 
@@ -40,6 +43,9 @@ public final class StatsManager {
         YamlConfiguration config = new YamlConfiguration();
         for (Map.Entry<UUID, Long> entry : blocksPlaced.entrySet()) {
             config.set("players." + entry.getKey() + ".blocksPlaced", entry.getValue());
+        }
+        for (Map.Entry<UUID, Long> entry : blocksBroken.entrySet()) {
+            config.set("players." + entry.getKey() + ".blocksBroken", entry.getValue());
         }
         try {
             if (!plugin.getDataFolder().exists()) {
@@ -57,5 +63,13 @@ public final class StatsManager {
 
     public void incrementBlocksPlaced(UUID player) {
         blocksPlaced.merge(player, 1L, Long::sum);
+    }
+
+    public long getBlocksBroken(UUID player) {
+        return blocksBroken.getOrDefault(player, 0L);
+    }
+
+    public void incrementBlocksBroken(UUID player) {
+        blocksBroken.merge(player, 1L, Long::sum);
     }
 }

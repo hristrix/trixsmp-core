@@ -7,44 +7,43 @@ import io.papermc.paper.registry.data.dialog.DialogRegistryEntry;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.trixsmp.menu.TrixSMPPlugin;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 
-public final class MainMenu {
-
-    private static final ClickCallback.Options REUSABLE = ClickCallback.Options.builder()
-            .uses(ClickCallback.UNLIMITED_USES)
-            .build();
+public final class MainMenu extends BaseMenu {
 
     private MainMenu() {
     }
 
     public static Dialog build() {
-        return Dialog.create(factory -> configure(factory.empty()));
+        return dialog(Component.text("Trix SMP"), DialogType.multiAction(buttons(), null, 2));
     }
 
     public static DialogRegistryEntry.Builder configure(DialogRegistryEntry.Builder builder) {
         return builder
                 .base(DialogBase.builder(Component.text("Trix SMP")).build())
-                .type(DialogType.multiAction(List.of(
-                        homesButton(),
-                        MenuUtil.comingSoonButton("RTP"),
-                        auctionButton(),
-                        MenuUtil.comingSoonButton("Quick Buy"),
-                        friendsButton(),
-                        MenuUtil.comingSoonButton("Orders"),
-                        MenuUtil.comingSoonButton("Shard Shop"),
-                        MenuUtil.comingSoonButton("Sell"),
-                        MenuUtil.comingSoonButton("Pay"),
-                        MenuUtil.comingSoonButton("Teleport"),
-                        statsButton(),
-                        MenuUtil.comingSoonButton("Leaderboards"),
-                        settingsButton()
-                ), null, 2));
+                .type(DialogType.multiAction(buttons(), null, 2));
+    }
+
+    private static List<ActionButton> buttons() {
+        return List.of(
+                homesButton(),
+                MenuUtil.comingSoonButton("RTP"),
+                auctionButton(),
+                MenuUtil.comingSoonButton("Quick Buy"),
+                friendsButton(),
+                MenuUtil.comingSoonButton("Orders"),
+                MenuUtil.comingSoonButton("Shard Shop"),
+                MenuUtil.comingSoonButton("Sell"),
+                MenuUtil.comingSoonButton("Pay"),
+                MenuUtil.comingSoonButton("Teleport"),
+                statsButton(),
+                MenuUtil.comingSoonButton("Leaderboards"),
+                settingsButton()
+        );
     }
 
     private static ActionButton homesButton() {

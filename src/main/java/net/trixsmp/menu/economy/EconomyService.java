@@ -20,7 +20,14 @@ public final class EconomyService {
     }
 
     private static Economy economy() {
-        RegisteredServiceProvider<Economy> provider = Bukkit.getServicesManager().getRegistration(Economy.class);
-        return provider != null ? provider.getProvider() : null;
+        if (Bukkit.getPluginManager().getPlugin("Vault") == null) {
+            return null;
+        }
+        try {
+            RegisteredServiceProvider<Economy> provider = Bukkit.getServicesManager().getRegistration(Economy.class);
+            return provider != null ? provider.getProvider() : null;
+        } catch (NoClassDefFoundError e) {
+            return null;
+        }
     }
 }

@@ -18,6 +18,7 @@ public final class FriendManager {
     private final TrixSMPPlugin plugin;
     private final File file;
     private final Map<UUID, Set<UUID>> following = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<UUID, FriendPermissions>> permissions = new ConcurrentHashMap<>();
 
     public FriendManager(TrixSMPPlugin plugin) {
         this.plugin = plugin;
@@ -41,6 +42,23 @@ public final class FriendManager {
                 followed.add(UUID.fromString(followedUuid));
             }
             following.put(uuid, followed);
+
+            ConfigurationSection permsSection = playerSection.getConfigurationSection("permissions");
+            if (permsSection != null) {
+                Map<UUID, FriendPermissions> ownerPerms = new ConcurrentHashMap<>();
+                for (String friendUuid : permsSection.getKeys(false)) {
+                    ConfigurationSection friendSection = permsSection.getConfigurationSection(friendUuid);
+                    FriendPermissions perms = new FriendPermissions();
+                    perms.setSeeActivity(friendSection.getBoolean("seeActivity", true));
+                    perms.setSeeTransactions(friendSection.getBoolean("seeTransactions", true));
+                    perms.setCanMessage(friendSection.getBoolean("canMessage", true));
+                    perms.setCanTeleportRequest(friendSection.getBoolean("canTeleportRequest", true));
+                    perms.setAutoAcceptTpa(friendSection.getBoolean("autoAcceptTpa", true));
+                    perms.setCanPayYou(friendSection.getBoolean("canPayYou", true));
+                    ownerPerms.put(UUID.fromString(friendUuid), perms);
+                }
+                permissions.put(uuid, ownerPerms);
+            }
         }
     }
 
@@ -52,6 +70,18 @@ public final class FriendManager {
             }
             config.set("players." + entry.getKey() + ".following",
                     entry.getValue().stream().map(UUID::toString).toList());
+        }
+        for (Map.Entry<UUID, Map<UUID, FriendPermissions>> ownerEntry : permissions.entrySet()) {
+            for (Map.Entry<UUID, FriendPermissions> friendEntry : ownerEntry.getValue().entrySet()) {
+                String base = "players." + ownerEntry.getKey() + ".permissions." + friendEntry.getKey() + ".";
+                FriendPermissions perms = friendEntry.getValue();
+                config.set(base + "seeActivity", perms.isSeeActivity());
+                config.set(base + "seeTransactions", perms.isSeeTransactions());
+                config.set(base + "canMessage", perms.isCanMessage());
+                config.set(base + "canTeleportRequest", perms.isCanTeleportRequest());
+                config.set(base + "autoAcceptTpa", perms.isAutoAcceptTpa());
+                config.set(base + "canPayYou", perms.isCanPayYou());
+            }
         }
         try {
             if (!plugin.getDataFolder().exists()) {
@@ -88,5 +118,26 @@ public final class FriendManager {
             save();
         }
         return removed;
+    }
+
+    public Set<UUID> getFollowers(UUID player) {
+        Set<UUID> followers = new LinkedHashSet<>();
+        for (Map.Entry<UUID, Set<UUID>> entry : following.entrySet()) {
+            if (entry.getValue().contains(player)) {
+                followers.add(entry.getKey());
+            }
+        }
+        return followers;
+    }
+
+    public Set<UUID> getFriends(UUID player) {
+        Set<UUID> friends = new LinkedHashSet<>(getFollowing(player));
+        friends.retainAll(getFollowers(player));
+        return friends;
+    }
+
+    public FriendPermissions getPermissions(UUID owner, UUID friend) {
+        return permissions.computeIfAbsent(owner, k -> new ConcurrentHashMap<>())
+                .computeIfAbsent(friend, k -> new FriendPermissions());
     }
 }

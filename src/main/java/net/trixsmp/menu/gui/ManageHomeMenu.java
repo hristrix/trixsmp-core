@@ -2,13 +2,11 @@ package net.trixsmp.menu.gui;
 
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.trixsmp.menu.TrixSMPPlugin;
 import net.trixsmp.menu.homes.Home;
@@ -19,11 +17,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-public final class ManageHomeMenu {
-
-    private static final ClickCallback.Options REUSABLE = ClickCallback.Options.builder()
-            .uses(ClickCallback.UNLIMITED_USES)
-            .build();
+public final class ManageHomeMenu extends BaseMenu {
 
     private ManageHomeMenu() {
     }
@@ -75,13 +69,11 @@ public final class ManageHomeMenu {
                         audience.showDialog(HomesMenu.build(plugin, player)), REUSABLE))
                 .build();
 
-        return Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text(home.name()))
-                        .body(List.of(DialogBody.item(new ItemStack(home.icon()))
-                                .showTooltip(false)
-                                .build()))
-                        .build())
-                .type(DialogType.multiAction(List.of(teleport, changeIcon, rename, delete, back), null, 2)));
+        return dialog(Component.text(home.name()),
+                List.of(DialogBody.item(new ItemStack(home.icon()))
+                        .showTooltip(false)
+                        .build()),
+                DialogType.multiAction(List.of(teleport, changeIcon, rename, delete, back), null, 2));
     }
 
     private static Dialog renameDialog(TrixSMPPlugin plugin, Player player, String homeName) {
@@ -103,12 +95,11 @@ public final class ManageHomeMenu {
                 }, REUSABLE))
                 .build();
 
-        return Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text("Rename Home"))
-                        .inputs(List.of(DialogInput.text("name", Component.text("New name"))
-                                .initial(homeName)
-                                .build()))
-                        .build())
-                .type(DialogType.multiAction(List.of(submit), null, 1)));
+        return dialog(Component.text("Rename Home"),
+                null,
+                List.of(DialogInput.text("name", Component.text("New name"))
+                        .initial(homeName)
+                        .build()),
+                DialogType.multiAction(List.of(submit), null, 1));
     }
 }
