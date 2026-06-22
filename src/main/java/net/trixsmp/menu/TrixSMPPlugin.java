@@ -1,110 +1,97 @@
 package net.trixsmp.menu;
 
-import net.trixsmp.menu.commands.HomeCommand;
-import net.trixsmp.menu.commands.MenuCommand;
+import net.trixsmp.menu.api.TrixSMPApi;
 import net.trixsmp.menu.friends.FriendManager;
 import net.trixsmp.menu.homes.HomeManager;
-import net.trixsmp.menu.listeners.BlockBreakListener;
-import net.trixsmp.menu.listeners.BlockPlaceListener;
-import net.trixsmp.menu.listeners.ChatVisibilityListener;
-import net.trixsmp.menu.listeners.MessageScopeListener;
-import net.trixsmp.menu.listeners.PvpToggleListener;
-import net.trixsmp.menu.listeners.ScoreboardListener;
+import net.trixsmp.menu.module.FriendsModule;
+import net.trixsmp.menu.module.HomesModule;
+import net.trixsmp.menu.module.MenuModule;
+import net.trixsmp.menu.module.Module;
+import net.trixsmp.menu.module.ScoreboardModule;
+import net.trixsmp.menu.module.SettingsModule;
+import net.trixsmp.menu.module.StatsModule;
 import net.trixsmp.menu.scoreboard.PlayerScoreboardManager;
 import net.trixsmp.menu.settings.SettingsManager;
 import net.trixsmp.menu.stats.StatsManager;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.logging.Level;
 
-public final class TrixSMPPlugin extends JavaPlugin {
+public final class TrixSMPPlugin extends JavaPlugin implements TrixSMPApi {
 
-    private static final long STATS_SAVE_INTERVAL_TICKS = 5L * 60L * 20L;
-    private static final long SCOREBOARD_REFRESH_INTERVAL_TICKS = 20L;
+    private final List<Module> modules = new ArrayList<>();
 
-    private HomeManager homeManager;
-    private FriendManager friendManager;
-    private SettingsManager settingsManager;
-    private StatsManager statsManager;
-    private PlayerScoreboardManager scoreboardManager;
+    private HomesModule homesModule;
+    private FriendsModule friendsModule;
+    private SettingsModule settingsModule;
+    private StatsModule statsModule;
+    private ScoreboardModule scoreboardModule;
 
     @Override
     public void onEnable() {
-        this.homeManager = new HomeManager(this);
-        this.homeManager.load();
-
-        this.friendManager = new FriendManager(this);
-        this.friendManager.load();
-
-        this.settingsManager = new SettingsManager(this);
-        this.settingsManager.load();
-
-        this.statsManager = new StatsManager(this);
-        this.statsManager.load();
-
-        this.scoreboardManager = new PlayerScoreboardManager(this);
-
         preloadAllClasses();
 
-        getServer().getPluginManager().registerEvents(new ChatVisibilityListener(this), this);
-        getServer().getPluginManager().registerEvents(new MessageScopeListener(this), this);
-        getServer().getPluginManager().registerEvents(new PvpToggleListener(this), this);
-        getServer().getPluginManager().registerEvents(new BlockPlaceListener(this), this);
-        getServer().getPluginManager().registerEvents(new BlockBreakListener(this), this);
-        getServer().getPluginManager().registerEvents(new ScoreboardListener(this), this);
+        homesModule = enableModule(new HomesModule());
+        friendsModule = enableModule(new FriendsModule());
+        settingsModule = enableModule(new SettingsModule());
+        statsModule = enableModule(new StatsModule());
+        scoreboardModule = enableModule(new ScoreboardModule());
+        enableModule(new MenuModule());
 
-        getServer().getScheduler().runTaskTimerAsynchronously(this,
-                statsManager::save, STATS_SAVE_INTERVAL_TICKS, STATS_SAVE_INTERVAL_TICKS);
-        getServer().getScheduler().runTaskTimer(this,
-                scoreboardManager::refreshOnline, SCOREBOARD_REFRESH_INTERVAL_TICKS, SCOREBOARD_REFRESH_INTERVAL_TICKS);
+        getServer().getServicesManager().register(TrixSMPApi.class, this, this, ServicePriority.Normal);
+    }
 
-        registerCommand("menu", new MenuCommand());
-        registerCommand("sethome", new HomeCommand(this, "sethome"));
-        registerCommand("home", new HomeCommand(this, "home"));
-        registerCommand("delhome", new HomeCommand(this, "delhome"));
-        registerCommand("homes", new HomeCommand(this, "homes"));
+    private <T extends Module> T enableModule(T module) {
+        module.onEnable(this);
+        modules.add(module);
+        return module;
+    }
+
+    @Override
+    public void registerModule(Module module) {
+        enableModule(module);
     }
 
     @Override
     public void onDisable() {
-        if (homeManager != null) {
-            homeManager.save();
-        }
-        if (friendManager != null) {
-            friendManager.save();
-        }
-        if (settingsManager != null) {
-            settingsManager.save();
-        }
-        if (statsManager != null) {
-            statsManager.save();
+        getServer().getServicesManager().unregisterAll(this);
+        for (Module module : modules) {
+            module.onDisable();
         }
     }
 
+    @Override
     public HomeManager getHomeManager() {
-        return homeManager;
+        return homesModule.getManager();
     }
 
+    @Override
     public FriendManager getFriendManager() {
-        return friendManager;
+        return friendsModule.getManager();
     }
 
+    @Override
     public SettingsManager getSettingsManager() {
-        return settingsManager;
+        return settingsModule.getManager();
     }
 
+    @Override
     public StatsManager getStatsManager() {
-        return statsManager;
+        return statsModule.getManager();
     }
 
+    @Override
     public PlayerScoreboardManager getScoreboardManager() {
-        return scoreboardManager;
+        return scoreboardModule.getManager();
     }
 
     /**
