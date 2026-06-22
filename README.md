@@ -1,48 +1,40 @@
 # TrixSMP-Menu
 
-Native in-game menu system for TrixSMP, built on Paper's [`Dialog`](https://docs.papermc.io/paper/dev/dialogs) API. Provides a pause-menu-style hub for Homes, Friends, Stats, and Settings, plus a per-player sidebar scoreboard — all wired together through a small modular framework that other plugins can extend.
+This is the plugin behind TrixSMP's in-game menu — the thing that pops up when you hit escape (well, a custom version of it) instead of the vanilla pause screen. It's built entirely on Paper's native `Dialog` API, so there's no inventory-GUI hacks or resource pack required to get it running.
 
-## Features
+Right now it covers Homes, Friends, Stats, and Settings, plus a sidebar scoreboard. A few menu entries (Auctions, Quick Buy, Shard Shop, etc.) are still just "Coming Soon" placeholders — they're on the roadmap but not built yet.
 
-- **Main Menu** (`/menu`) — a native dialog hub linking to every feature below, with placeholder "Coming Soon" entries for planned features (Auctions, Quick Buy, Orders, Shard Shop, Sell, Pay, Teleport, Leaderboards).
-- **Homes** — set, teleport to, rename, delete, and pick an icon for up to a configurable number of homes per player. Commands: `/sethome`, `/home`, `/delhome`, `/homes`.
-- **Friends** — follow/unfollow players, with relationship-aware filtering (All / Friends / Following / Followers, where *Friends* means a mutual follow). Each friend has a profile dialog (player head, online status, kills/deaths/playtime, balance if Vault is present) and, for mutual friends, an editable set of per-friend permissions (See Activity, See Transactions, Can Message, Can Teleport Request, Auto Accept TPAs, Can Pay You).
-- **Stats** — view your own or another player's stats (kills, deaths, mob kills, playtime, blocks placed/broken, balance if Vault is present), with a search dialog to look up any player by name.
-- **Settings** — an accordion-style settings menu for chat visibility scopes, PvP opt-out, and scoreboard display toggles.
-- **Scoreboard** — a minimal, icon-led sidebar (💲 balance, ⚔ kills, ☠ deaths, ⌚ playtime) that refreshes on an interval and respects each player's settings.
+## What's actually in here
 
-## Requirements
+**Main Menu** — `/menu` opens the hub, everything else hangs off it.
 
-- Paper (or a Paper-based fork) **1.21.6+** (built against `26.1.2.build.72-stable`)
-- Java 25
-- [Vault](https://github.com/MilkBowl/VaultAPI) (optional) — enables balance display in Stats, Friends, and the Scoreboard
+**Homes** — `/sethome`, `/home`, `/delhome`, `/homes`. You get a limited number of home slots (more unlock as you rank up), and each home can be renamed and given a custom icon from the menu.
 
-## Building
+**Friends** — follow people, and if they follow you back you're "friends" (mutual follow). The friends list can be filtered by All / Friends / Following / Followers. Clicking someone shows their head, online status, and stats, and if you're mutual friends you can also edit a handful of permissions for them specifically — whether they can message you, send teleport requests, see your activity, etc.
+
+**Stats** — your own stats or anyone else's: kills, deaths, mob kills, playtime, blocks placed/broken, and balance if Vault is installed.
+
+**Settings** — chat visibility, PvP opt-out, and what shows up on your scoreboard.
+
+**Scoreboard** — kept deliberately minimal, just icons + numbers (💲 balance, ⚔ kills, ☠ deaths, ⌚ playtime), refreshing on a timer.
+
+## Running it
+
+You need Paper 1.21.6+ (developed against `26.1.2.build.72-stable`) and Java 25. Vault is optional — if it's installed, balances show up in Stats/Friends/Scoreboard, otherwise that line just doesn't render.
+
+To build:
 
 ```bash
 mvn clean package
 ```
 
-The built jar is output as `target/TrixSMP-Menu.jar`.
+Jar comes out as `target/TrixSMP-Menu.jar`.
 
-## Architecture
+## How it's put together
 
-The plugin is organized as a small set of self-contained **modules**, each owning its own manager, listeners, commands, and scheduled tasks:
+Each feature lives in its own `Module` (`HomesModule`, `FriendsModule`, `SettingsModule`, `StatsModule`, `ScoreboardModule`, `MenuModule`), and each module owns everything it needs — its manager, its listeners, its commands, its scheduled tasks. `TrixSMPPlugin` just registers them in `onEnable()` and that's it. Wanted to avoid the classic plugin-class-that-does-everything problem, so if a new feature gets added later it should just be a new module, not edits scattered across the existing ones.
 
-| Module | Owns |
-|---|---|
-| `HomesModule` | `HomeManager`, `/sethome` `/home` `/delhome` `/homes` |
-| `FriendsModule` | `FriendManager` |
-| `SettingsModule` | `SettingsManager`, chat/PvP/message-scope listeners |
-| `StatsModule` | `StatsManager`, block place/break listeners, periodic save |
-| `ScoreboardModule` | `PlayerScoreboardManager`, periodic refresh |
-| `MenuModule` | `/menu` command |
-
-`TrixSMPPlugin` registers each module in `onEnable()`; adding a new feature means writing one new `Module` implementation and registering it — nothing else in the plugin needs to change.
-
-### Extending TrixSMP from another plugin
-
-TrixSMP exposes a public API service, `TrixSMPApi`, registered through Bukkit's `ServicesManager` (the same pattern Vault uses for `Economy`):
+If you're writing a separate plugin and want to hook into this one, there's a `TrixSMPApi` service registered through Bukkit's `ServicesManager`, same pattern Vault uses for `Economy`:
 
 ```java
 TrixSMPApi api = Bukkit.getServicesManager().load(TrixSMPApi.class);
@@ -50,12 +42,12 @@ TrixSMPApi api = Bukkit.getServicesManager().load(TrixSMPApi.class);
 HomeManager homes = api.getHomeManager();
 FriendManager friends = api.getFriendManager();
 
-// Hook your own feature into TrixSMP's module lifecycle:
+// or register your own module so TrixSMP manages its lifecycle too
 api.registerModule(new MyModule());
 ```
 
-Declare a `softdepend` (or `depend`) on `TrixSMP-Menu` in your plugin's `plugin.yml` so it loads first.
+Just remember to softdepend (or depend) on `TrixSMP-Menu` in your `plugin.yml` so it's loaded before your plugin tries to grab the service.
 
-## License
+---
 
 Copyright © Hristrix. All rights reserved.
